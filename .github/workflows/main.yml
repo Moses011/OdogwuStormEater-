@@ -1,0 +1,22 @@
+name: Build Android APK
+on: [push, workflow_dispatch]
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: chickensoft-games/setup-godot@v1
+        with:
+          version: 4.3.0
+      - name: Setup Android Export
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates/4.3.stable
+          wget https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          unzip Godot_v4.3-stable_export_templates.tpz
+          mv templates/* ~/.local/share/godot/export_templates/4.3.stable/
+      - run: mkdir -p build/android
+      - run: godot --headless --export-release "Android" build/android/Odogwu_StormEater.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Odogwu_StormEater.apk
+          path: build/android/Odogwu_StormEater.apk
